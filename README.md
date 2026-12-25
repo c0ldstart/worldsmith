@@ -38,5 +38,6 @@ WorldSmith is licensed under the [MIT License](LICENSE.md).
 ---
 
 <p align="center">
-  <em>Thanks for checking out WorldSmith. If you enjoy exploring the worlds it creates, consider sharing it with someone who might enjoy it too.</em>
+  <em>Thanks for checking out WorldSmith.<br>
+ If you enjoy exploring the worlds it creates, consider sharing it with someone who might enjoy it too.</em>
 </p>
