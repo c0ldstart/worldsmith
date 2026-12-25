@@ -27,4 +27,4 @@ WorldSmith uses HTML, CSS, and vanilla JavaScript. A seeded pseudorandom generat
 
 ## Contributing
 
-Ideas and improvements are welcome! Open an issue to share an idea or submit a pull request. 
+Ideas and improvements are welcome! Open an issue to share an idea or submit a pull request. See [CONTRIBUTING](CONTRIBUTING.md)
