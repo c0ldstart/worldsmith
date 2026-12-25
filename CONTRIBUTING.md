@@ -1,4 +1,4 @@
-# Contributing to WorldSmith
+# Contributing
 
 Thanks for helping make WorldSmith better!
 
