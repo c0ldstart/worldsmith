@@ -27,8 +27,14 @@ WorldSmith uses HTML, CSS, and vanilla JavaScript. A seeded pseudorandom generat
 
 ## Contributing
 
-Ideas and improvements are welcome! Open an issue to share an idea or submit a pull request. See [CONTRIBUTING](CONTRIBUTING.md) for more.
+Ideas and improvements are welcome! Open an issue to share an idea or submit a pull request.
+
+Checkout [CONTRIBUTING](CONTRIBUTING.md) to get started.
 
 ## License
 
 WorldSmith is licensed under the [MIT License](LICENSE.md).
+
+---
+
+*Thanks for checking out WorldSmith. If you enjoy exploring the worlds it creates, consider sharing it with someone who might enjoy it too.*
