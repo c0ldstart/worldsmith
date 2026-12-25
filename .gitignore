@@ -24,3 +24,22 @@ coverage/
 *.key
 *.p12
 *.pfx
+
+# Local credential and cloud configuration
+.secrets
+.secrets.*
+secrets/
+.ssh/
+.aws/
+.azure/
+.gcloud/
+.netrc
+.npmrc
+.pypirc
+credentials.json
+service-account.json
+
+# Additional private key stores
+*.jks
+*.keystore
+*.kdbx
