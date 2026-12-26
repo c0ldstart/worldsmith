@@ -15,7 +15,7 @@ WorldSmith is an offline browser-based world generator that creates pixel-art ma
 - 
 ## Related project
 
-Prefer Python? Check out [PixelPlanet](https://github.com/c0ldstart/PixelPlanet), the offline Python-based version of this worldbuilding idea.
+Prefer Python? Check out [PixelPlanet](https://github.com/c0ldstart/PixelPlanet), the Python-based version of this worldbuilding idea.
 
 ## Getting started
 
