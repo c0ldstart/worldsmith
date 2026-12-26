@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g2bW3BYZJGbLXdXqDDGVNNLMkopo4g75kviOJnSdK2k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5G27bL6/JI1fII9Po9WeqE+iD9uvUbW0iVNRgzyuJQs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WorldSmith — World terminal</title>
 <style>
@@ -129,6 +129,9 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
 
 /* Keep UI typography consistent; the wordmark retains its display font. */
 :root{--mono:system-ui,-apple-system,"Segoe UI",sans-serif}body,dialog,button,input,select{font-family:var(--mono)}.history p,.planet-about,.detail p{font-size:13px;line-height:1.6}.place span,.panelhead small,.mapfoot,#saved p{font-size:12px}
+
+/* Compact exploration controls */
+.overview-actions{display:flex;align-items:center;gap:16px}.overview-actions button{min-height:32px;padding:4px 10px;border:1px solid #444b55;background:transparent;color:var(--text);font-size:12px}.overview-actions button:hover{background:var(--raised)}.overview-actions button:disabled{opacity:.7;cursor:default}.disclosure{border-top:1px solid #30333a;padding-top:12px}.disclosure summary{cursor:pointer;color:var(--text);font-size:13px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}.disclosure summary::-webkit-details-marker{display:none}.disclosure summary::after{content:'+';font-size:18px;font-weight:400;color:var(--muted)}.disclosure[open] summary::after{content:'−'}.disclosure summary:focus-visible{outline:2px solid #d5e2ff;outline-offset:4px}.disclosure>.planet-about,.disclosure>.history{margin-top:12px}.world .section{margin-top:20px}.place:hover{background:#292b30}.place:active{background:#343841}.actions button{transition:background 150ms,border-color 150ms}
 </style>
 </head>
 <body>
@@ -145,7 +148,7 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
 <main>
   <div class="layout">
     <section class="panel viewer" aria-label="World map and archive">
-      <div class="panelhead"><h2>World overview</h2><small id="mapseed"></small></div>
+      <div class="panelhead overview-head"><h2>World overview</h2><div class="overview-actions"><small id="mapseed"></small><button id="rotation" type="button" aria-pressed="false">Pause rotation</button></div></div>
       <div class="orbit-stage"><canvas id="galaxy" width="480" height="190" aria-hidden="true"></canvas><div class="orbit-ring orbit-ring-outer"></div><div class="orbit-ring orbit-ring-inner"></div><canvas id="globe" width="320" height="320" aria-label="Planet view generated from the world map"></canvas></div><div class="panelhead"><h2>Surface map</h2></div><div class="mapwrap"><div class="map-screen"><canvas id="map" width="720" height="450" aria-label="Generated terrain map. Explore cities and landmarks using the adjacent location controls."></canvas></div></div>
       <div class="mapfoot"><div class="legend"><span><i class="city-symbol" aria-hidden="true"></i>City</span><span><i class="landmark-symbol" aria-hidden="true"></i>Landmark</span></div></div>
       <div class="records">
@@ -169,9 +172,12 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
           <div class="stat"><small>Moons</small><strong id="moon-count"></strong></div>
           <div class="stat"><small>Atmosphere</small><strong id="atmosphere"></strong></div>
         </div>
-        <div class="section"><h3>About this planet</h3><p class="planet-about" id="planet-about"></p></div>
-        <div class="section"><h3>World history</h3><div class="history" id="history"></div></div>
+        
+        
+        
         <div class="section"><h3>Locations</h3><div class="places" id="places"></div><div class="detail" id="detail" aria-live="polite"></div></div>
+        <details class="section disclosure" open><summary>About this planet</summary><p class="planet-about" id="planet-about"></p></details>
+        <details class="section disclosure"><summary>World history</summary><div class="history" id="history"></div></details>
         <div class="actions"><button id="save" type="button">Save world</button><button id="download" type="button">Download map</button></div>
         <p class="status" id="status" role="status"></p>
       </div>
@@ -199,7 +205,11 @@ function drawGlobe(refresh=true){const c=$('globe'),g=c.getContext('2d');if(refr
 function drawGalaxy(){const canvas=$('galaxy'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=rng(79031);g.fillStyle='#080b13';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){for(let x=0;x<w;x+=4){const dx=(x-w*.49)/(w*.56),dy=(y-h*.45)/(h*.45),band=Math.abs(dy+dx*.44),n=r();if(band<.38&&n>.52+band*.55){g.fillStyle=n>.91?'#33425d':n>.79?'#27334c':n>.66?'#1d2940':'#151e30';g.fillRect(x,y,4,4)}else if(band<.65&&n>.94){g.fillStyle='#21243c';g.fillRect(x,y,4,4)}}}for(let i=0;i<170;i++){const x=Math.floor(r()*w/4)*4,y=Math.floor(r()*h/4)*4,v=r();g.fillStyle=v>.93?'#f2e0c4':v>.65?'#adc7e0':'#637d9d';const size=v>.95?4:2;g.fillRect(x,y,size,size)}}
 drawGalaxy();
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-function animateGlobe(now){if(!reduceMotion.matches&&!document.hidden){if(lastGlobeFrame&&now-lastGlobeFrame>=80){globeAngle=(globeAngle+Math.min(now-lastGlobeFrame,200)*0.00012)%(Math.PI*2);drawGlobe(false);lastGlobeFrame=now}else if(!lastGlobeFrame)lastGlobeFrame=now}else{lastGlobeFrame=0}requestAnimationFrame(animateGlobe)}
+let rotationPaused=false;
+function updateRotationControl(){const button=$('rotation');button.disabled=reduceMotion.matches;button.setAttribute('aria-pressed',String(rotationPaused||reduceMotion.matches));button.textContent=reduceMotion.matches?'Rotation off':rotationPaused?'Resume rotation':'Pause rotation'}
+$('rotation').onclick=()=>{rotationPaused=!rotationPaused;lastGlobeFrame=0;updateRotationControl()};
+reduceMotion.addEventListener('change',updateRotationControl);updateRotationControl();
+function animateGlobe(now){if(!reduceMotion.matches&&!rotationPaused&&!document.hidden){if(lastGlobeFrame&&now-lastGlobeFrame>=80){globeAngle=(globeAngle+Math.min(now-lastGlobeFrame,200)*0.00012)%(Math.PI*2);drawGlobe(false);lastGlobeFrame=now}else if(!lastGlobeFrame)lastGlobeFrame=now}else{lastGlobeFrame=0}requestAnimationFrame(animateGlobe)}
 requestAnimationFrame(animateGlobe);
 function select(i,open=false){let p=world.places[i];if(open){$('discovery-kind').textContent=p.kind;$('discovery-name').textContent=p.name;$('discovery-world').textContent=world.n+' / Seed '+world.seed;$('discovery-story').textContent=p.story;$('discovery').showModal()} Array.from($('places').children).forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)));$('detail').replaceChildren();let s=document.createElement('strong');s.textContent=p.name;let d=document.createElement('p');d.textContent=p.story;$('detail').append(s,d)}
 function planetDetails(seed,type){const salt={classic:11,ocean:23,forest:37,toxic:53,alien:71,crystal:89}[type]||11,r=rng((seed^Math.imul(salt,0x45d9f3b))>>>0),atmospheres={classic:['Breathable','Thin','Dense'],ocean:['Humid','Mist-laden','Cloudy'],forest:['Oxygen-rich','Humid','Temperate'],toxic:['Corrosive','Sulfurous','Hazy'],alien:['Unknown','Iridescent','Thin'],crystal:['Thin','Dusty','Clear']};return{diameter:(4000+Math.floor(r()*16001)).toLocaleString('en-US')+' km',day:(12+Math.floor(r()*49))+' hours',moons:Math.floor(r()*5),atmosphere:pick(r,atmospheres[type]||atmospheres.classic)}}
