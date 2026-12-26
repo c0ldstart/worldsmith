@@ -123,6 +123,12 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
 .history{display:grid;gap:10px}.history p{font-size:12px;line-height:1.6;color:var(--muted)}.records{grid-template-columns:1fr}
 
 .planet-about{font-size:12px;line-height:1.6;color:var(--muted)}
+
+/* An editorial wordmark, with system serif fallbacks for offline use. */
+.brand{font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:400;font-style:italic;letter-spacing:-.035em}
+
+/* Keep UI typography consistent; the wordmark retains its display font. */
+:root{--mono:system-ui,-apple-system,"Segoe UI",sans-serif}body,dialog,button,input,select{font-family:var(--mono)}.history p,.planet-about,.detail p{font-size:13px;line-height:1.6}.place span,.panelhead small,.mapfoot,#saved p{font-size:12px}
 </style>
 </head>
 <body>
