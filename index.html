@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5G27bL6/JI1fII9Po9WeqE+iD9uvUbW0iVNRgzyuJQs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiDtS6ROeI0m5mGabigjSCF3TaBPPmshVmOqfJQJits='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WorldSmith — World terminal</title>
 <style>
@@ -132,6 +132,8 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
 
 /* Compact exploration controls */
 .overview-actions{display:flex;align-items:center;gap:16px}.overview-actions button{min-height:32px;padding:4px 10px;border:1px solid #444b55;background:transparent;color:var(--text);font-size:12px}.overview-actions button:hover{background:var(--raised)}.overview-actions button:disabled{opacity:.7;cursor:default}.disclosure{border-top:1px solid #30333a;padding-top:12px}.disclosure summary{cursor:pointer;color:var(--text);font-size:13px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}.disclosure summary::-webkit-details-marker{display:none}.disclosure summary::after{content:'+';font-size:18px;font-weight:400;color:var(--muted)}.disclosure[open] summary::after{content:'−'}.disclosure summary:focus-visible{outline:2px solid #d5e2ff;outline-offset:4px}.disclosure>.planet-about,.disclosure>.history{margin-top:12px}.world .section{margin-top:20px}.place:hover{background:#292b30}.place:active{background:#343841}.actions button{transition:background 150ms,border-color 150ms}
+
+.orbit-stage #globe{cursor:grab;touch-action:pan-y}.orbit-stage #globe.dragging{cursor:grabbing}.orbit-stage #globe:focus-visible{outline:2px solid #d5e2ff;outline-offset:4px;border-radius:50%}.planet-hint{padding:10px 20px 0;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -149,7 +151,7 @@ body{min-width:1000px}.topbar-inner,main{max-width:1680px}.layout{grid-template-
   <div class="layout">
     <section class="panel viewer" aria-label="World map and archive">
       <div class="panelhead overview-head"><h2>World overview</h2><div class="overview-actions"><small id="mapseed"></small><button id="rotation" type="button" aria-pressed="false">Pause rotation</button></div></div>
-      <div class="orbit-stage"><canvas id="galaxy" width="480" height="190" aria-hidden="true"></canvas><div class="orbit-ring orbit-ring-outer"></div><div class="orbit-ring orbit-ring-inner"></div><canvas id="globe" width="320" height="320" aria-label="Planet view generated from the world map"></canvas></div><div class="panelhead"><h2>Surface map</h2></div><div class="mapwrap"><div class="map-screen"><canvas id="map" width="720" height="450" aria-label="Generated terrain map. Explore cities and landmarks using the adjacent location controls."></canvas></div></div>
+      <div class="orbit-stage"><canvas id="galaxy" width="480" height="190" aria-hidden="true"></canvas><div class="orbit-ring orbit-ring-outer"></div><div class="orbit-ring orbit-ring-inner"></div><canvas id="globe" width="320" height="320" tabindex="0" role="img" aria-label="Planet view. Drag horizontally or use the left and right arrow keys to rotate."></canvas></div><div class="planet-hint">Drag the planet to rotate · use arrow keys when focused</div><div class="panelhead"><h2>Surface map</h2></div><div class="mapwrap"><div class="map-screen"><canvas id="map" width="720" height="450" aria-label="Generated terrain map. Explore cities and landmarks using the adjacent location controls."></canvas></div></div>
       <div class="mapfoot"><div class="legend"><span><i class="city-symbol" aria-hidden="true"></i>City</span><span><i class="landmark-symbol" aria-hidden="true"></i>Landmark</span></div></div>
       <div class="records">
         
@@ -209,7 +211,14 @@ let rotationPaused=false;
 function updateRotationControl(){const button=$('rotation');button.disabled=reduceMotion.matches;button.setAttribute('aria-pressed',String(rotationPaused||reduceMotion.matches));button.textContent=reduceMotion.matches?'Rotation off':rotationPaused?'Resume rotation':'Pause rotation'}
 $('rotation').onclick=()=>{rotationPaused=!rotationPaused;lastGlobeFrame=0;updateRotationControl()};
 reduceMotion.addEventListener('change',updateRotationControl);updateRotationControl();
-function animateGlobe(now){if(!reduceMotion.matches&&!rotationPaused&&!document.hidden){if(lastGlobeFrame&&now-lastGlobeFrame>=80){globeAngle=(globeAngle+Math.min(now-lastGlobeFrame,200)*0.00012)%(Math.PI*2);drawGlobe(false);lastGlobeFrame=now}else if(!lastGlobeFrame)lastGlobeFrame=now}else{lastGlobeFrame=0}requestAnimationFrame(animateGlobe)}
+const globe=$('globe');let activePointer=null,lastPointerX=0;
+function rotateBy(delta){globeAngle=(globeAngle+delta)%(Math.PI*2);drawGlobe(false)}
+globe.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;activePointer=e.pointerId;lastPointerX=e.clientX;globe.setPointerCapture(e.pointerId);globe.classList.add('dragging');lastGlobeFrame=0;e.preventDefault()});
+globe.addEventListener('pointermove',e=>{if(e.pointerId!==activePointer)return;const width=globe.getBoundingClientRect().width||320;rotateBy(-(e.clientX-lastPointerX)*Math.PI/width);lastPointerX=e.clientX});
+function endGlobeDrag(e){if(e.pointerId!==activePointer)return;activePointer=null;globe.classList.remove('dragging');lastGlobeFrame=0}
+globe.addEventListener('pointerup',endGlobeDrag);globe.addEventListener('pointercancel',endGlobeDrag);globe.addEventListener('lostpointercapture',endGlobeDrag);
+globe.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();rotateBy(e.key==='ArrowLeft'?-Math.PI/18:Math.PI/18);lastGlobeFrame=0});
+function animateGlobe(now){if(!reduceMotion.matches&&!rotationPaused&&activePointer===null&&!document.hidden){if(lastGlobeFrame&&now-lastGlobeFrame>=80){globeAngle=(globeAngle+Math.min(now-lastGlobeFrame,200)*0.00012)%(Math.PI*2);drawGlobe(false);lastGlobeFrame=now}else if(!lastGlobeFrame)lastGlobeFrame=now}else{lastGlobeFrame=0}requestAnimationFrame(animateGlobe)}
 requestAnimationFrame(animateGlobe);
 function select(i,open=false){let p=world.places[i];if(open){$('discovery-kind').textContent=p.kind;$('discovery-name').textContent=p.name;$('discovery-world').textContent=world.n+' / Seed '+world.seed;$('discovery-story').textContent=p.story;$('discovery').showModal()} Array.from($('places').children).forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)));$('detail').replaceChildren();let s=document.createElement('strong');s.textContent=p.name;let d=document.createElement('p');d.textContent=p.story;$('detail').append(s,d)}
 function planetDetails(seed,type){const salt={classic:11,ocean:23,forest:37,toxic:53,alien:71,crystal:89}[type]||11,r=rng((seed^Math.imul(salt,0x45d9f3b))>>>0),atmospheres={classic:['Breathable','Thin','Dense'],ocean:['Humid','Mist-laden','Cloudy'],forest:['Oxygen-rich','Humid','Temperate'],toxic:['Corrosive','Sulfurous','Hazy'],alien:['Unknown','Iridescent','Thin'],crystal:['Thin','Dusty','Clear']};return{diameter:(4000+Math.floor(r()*16001)).toLocaleString('en-US')+' km',day:(12+Math.floor(r()*49))+' hours',moons:Math.floor(r()*5),atmosphere:pick(r,atmospheres[type]||atmospheres.classic)}}
